@@ -10,7 +10,10 @@ const uploadCancel = uploadForm.querySelector('.img-upload__cancel');
 const submitButton = uploadForm.querySelector('.img-upload__submit');
 const hashtagsInput = uploadForm.querySelector('.text__hashtags');
 const descriptionInput = uploadForm.querySelector('.text__description');
+const previewImage = uploadForm.querySelector('.img-upload__preview img');
+const effectPreviews = uploadForm.querySelectorAll('.effects__preview');
 
+const DEFAULT_PREVIEW_SRC = 'img/upload-default-image.jpg';
 const HASHTAGS_MAX_COUNT = 5;
 const HASHTAG_MAX_LENGTH = 20;
 const COMMENT_MAX_LENGTH = 140;
@@ -86,6 +89,28 @@ pristine.addValidator(
   'Комментарий не может быть длиннее 140 символов'
 );
 
+function showPreview(file) {
+  const reader = new FileReader();
+
+  reader.addEventListener('load', () => {
+    previewImage.src = reader.result;
+
+    effectPreviews.forEach((preview) => {
+      preview.style.backgroundImage = `url("${reader.result}")`;
+    });
+  });
+
+  reader.readAsDataURL(file);
+}
+
+function resetPreview() {
+  previewImage.src = DEFAULT_PREVIEW_SRC;
+
+  effectPreviews.forEach((preview) => {
+    preview.style.backgroundImage = '';
+  });
+}
+
 function openUploadForm() {
   resetScale();
   resetEffects();
@@ -101,6 +126,7 @@ function closeUploadForm() {
   pristine.reset();
   resetScale();
   resetEffects();
+  resetPreview();
 }
 
 function stopEscapePropagation(evt) {
@@ -110,6 +136,12 @@ function stopEscapePropagation(evt) {
 }
 
 uploadInput.addEventListener('change', () => {
+  const file = uploadInput.files[0];
+
+  if (file) {
+    showPreview(file);
+  }
+
   openUploadForm();
 });
 
