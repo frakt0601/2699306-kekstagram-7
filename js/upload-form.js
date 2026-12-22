@@ -1,10 +1,13 @@
 import { resetScale } from './scale.js';
 import { resetEffects } from './effects.js';
+import { sendPhoto } from './api.js';
+import { showMessage } from './message.js';
 
 const uploadForm = document.querySelector('.img-upload__form');
 const uploadInput = uploadForm.querySelector('.img-upload__input');
 const uploadOverlay = uploadForm.querySelector('.img-upload__overlay');
 const uploadCancel = uploadForm.querySelector('.img-upload__cancel');
+const submitButton = uploadForm.querySelector('.img-upload__submit');
 const hashtagsInput = uploadForm.querySelector('.text__hashtags');
 const descriptionInput = uploadForm.querySelector('.text__description');
 
@@ -118,15 +121,39 @@ hashtagsInput.addEventListener('keydown', stopEscapePropagation);
 descriptionInput.addEventListener('keydown', stopEscapePropagation);
 
 document.addEventListener('keydown', (evt) => {
-  if (evt.key === 'Escape' && !uploadOverlay.classList.contains('hidden')) {
-    closeUploadForm();
+  if (evt.key !== 'Escape') {
+    return;
   }
+
+  if (uploadOverlay.classList.contains('hidden')) {
+    return;
+  }
+
+  if (document.querySelector('.success') || document.querySelector('.error')) {
+    return;
+  }
+
+  closeUploadForm();
 });
 
 uploadForm.addEventListener('submit', (evt) => {
-  const isValid = pristine.validate();
+  evt.preventDefault();
 
-  if (!isValid) {
-    evt.preventDefault();
+  if (!pristine.validate()) {
+    return;
   }
+
+  submitButton.disabled = true;
+
+  sendPhoto(new FormData(uploadForm))
+    .then(() => {
+      closeUploadForm();
+      showMessage('#success');
+    })
+    .catch(() => {
+      showMessage('#error');
+    })
+    .finally(() => {
+      submitButton.disabled = false;
+    });
 });
