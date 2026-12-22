@@ -1,10 +1,12 @@
 import './upload-form.js';
 import { getPhotos } from './api.js';
 import { renderPictures } from './render.js';
+import { initFilters } from './filters.js';
 
 getPhotos()
   .then((photos) => {
     renderPictures(photos);
+    initFilters(photos);
   })
   .catch(() => {
     const pictures = document.querySelector('.pictures');
