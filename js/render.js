@@ -24,6 +24,10 @@ function createPicture(photo) {
 function renderPictures(photos) {
   const picturesFragment = document.createDocumentFragment();
 
+  picturesList.querySelectorAll('.picture').forEach((picture) => {
+    picture.remove();
+  });
+
   photos.forEach((photo) => {
     picturesFragment.append(createPicture(photo));
   });
