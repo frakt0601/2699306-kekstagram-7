@@ -23,7 +23,7 @@ function getRandomPhotos() {
 }
 
 function getDiscussedPhotos() {
-  return loadedPhotos.slice().sort((photoA, photoB) => photoA.comments.length - photoB.comments.length);
+  return loadedPhotos.slice().sort((photoA, photoB) => photoB.comments.length - photoA.comments.length);
 }
 
 function setActiveButton(activeButton) {
@@ -38,39 +38,42 @@ function debounce(callback, delay) {
   let timeoutId;
 
   return (...args) => {
-    clearTimeout(timeoutId);
+    if (timeoutId) {
+      clearTimeout(timeoutId);
+    }
+
     timeoutId = setTimeout(() => callback(...args), delay);
   };
 }
 
+const updatePictures = debounce((filterName) => {
+  if (filterName === 'default') {
+    renderPictures(loadedPhotos);
+  } else if (filterName === 'random') {
+    renderPictures(getRandomPhotos());
+  } else {
+    renderPictures(getDiscussedPhotos());
+  }
+}, DEBOUNCE_DELAY);
+
+defaultButton.addEventListener('click', () => {
+  setActiveButton(defaultButton);
+  updatePictures('default');
+});
+
+randomButton.addEventListener('click', () => {
+  setActiveButton(randomButton);
+  updatePictures('random');
+});
+
+discussedButton.addEventListener('click', () => {
+  setActiveButton(discussedButton);
+  updatePictures('discussed');
+});
+
 function initFilters(photos) {
   loadedPhotos = photos;
   filters.classList.remove('img-filters--inactive');
-
-  const updatePictures = debounce((filterName) => {
-    if (filterName === 'default') {
-      renderPictures(loadedPhotos);
-    } else if (filterName === 'random') {
-      renderPictures(getRandomPhotos());
-    } else {
-      renderPictures(getDiscussedPhotos());
-    }
-  }, DEBOUNCE_DELAY);
-
-  defaultButton.addEventListener('click', () => {
-    setActiveButton(defaultButton);
-    updatePictures('default');
-  });
-
-  randomButton.addEventListener('click', () => {
-    setActiveButton(randomButton);
-    updatePictures('random');
-  });
-
-  discussedButton.addEventListener('click', () => {
-    setActiveButton(discussedButton);
-    updatePictures('discussed');
-  });
 }
 
 export { initFilters };

@@ -62,6 +62,9 @@ const pristine = new Pristine(uploadForm, {
   errorTextClass: 'img-upload__field-error',
 });
 
+const validationFields = [hashtagsInput, descriptionInput];
+pristine.fields = pristine.fields.filter((field) => validationFields.includes(field.input));
+
 pristine.addValidator(
   hashtagsInput,
   areHashtagsValid,
@@ -90,17 +93,12 @@ pristine.addValidator(
 );
 
 function showPreview(file) {
-  const reader = new FileReader();
+  const previewUrl = URL.createObjectURL(file);
+  previewImage.src = previewUrl;
 
-  reader.addEventListener('load', () => {
-    previewImage.src = reader.result;
-
-    effectPreviews.forEach((preview) => {
-      preview.style.backgroundImage = `url("${reader.result}")`;
-    });
+  effectPreviews.forEach((preview) => {
+    preview.style.backgroundImage = `url("${previewUrl}")`;
   });
-
-  reader.readAsDataURL(file);
 }
 
 function resetPreview() {
