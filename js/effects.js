@@ -3,8 +3,10 @@ const effectLevelBlock = document.querySelector('.img-upload__effect-level');
 const effectLevelValue = document.querySelector('.effect-level__value');
 const sliderElement = document.querySelector('.effect-level__slider');
 const previewImage = document.querySelector('.img-upload__preview img');
+const defaultEffectRadio = document.querySelector('.effects__radio[value="none"]');
 
 const DEFAULT_EFFECT = 'none';
+const HIDDEN_CLASS = 'hidden';
 
 const EFFECTS = {
   none: {
@@ -53,7 +55,7 @@ const EFFECTS = {
 
 let currentEffect = DEFAULT_EFFECT;
 
-function applyEffect() {
+const onSliderUpdate = () => {
   const effect = EFFECTS[currentEffect];
 
   if (effect.filter === '') {
@@ -65,9 +67,9 @@ function applyEffect() {
 
   effectLevelValue.value = level;
   previewImage.style.filter = `${effect.filter}(${level}${effect.unit})`;
-}
+};
 
-function createSlider(effect) {
+const createSlider = (effect) => {
   noUiSlider.create(sliderElement, {
     range: {
       min: effect.min,
@@ -78,22 +80,22 @@ function createSlider(effect) {
     connect: 'lower',
   });
 
-  sliderElement.noUiSlider.on('update', applyEffect);
-}
+  sliderElement.noUiSlider.on('update', onSliderUpdate);
+};
 
-function setEffect(effectName) {
+const setEffect = (effectName) => {
   currentEffect = effectName;
 
   const effect = EFFECTS[effectName];
 
   if (effect.filter === '') {
-    effectLevelBlock.classList.add('hidden');
+    effectLevelBlock.classList.add(HIDDEN_CLASS);
     effectLevelValue.value = '';
     previewImage.style.filter = '';
     return;
   }
 
-  effectLevelBlock.classList.remove('hidden');
+  effectLevelBlock.classList.remove(HIDDEN_CLASS);
 
   if (!sliderElement.noUiSlider) {
     createSlider(effect);
@@ -108,19 +110,20 @@ function setEffect(effectName) {
     });
   }
 
-  applyEffect();
-}
+  onSliderUpdate();
+};
 
-function resetEffects() {
-  const defaultRadio = document.querySelector('.effects__radio[value="none"]');
-  defaultRadio.checked = true;
+const resetEffects = () => {
+  defaultEffectRadio.checked = true;
   setEffect(DEFAULT_EFFECT);
-}
+};
+
+const onEffectChange = (evt) => {
+  setEffect(evt.target.value);
+};
 
 effectRadios.forEach((radio) => {
-  radio.addEventListener('change', () => {
-    setEffect(radio.value);
-  });
+  radio.addEventListener('change', onEffectChange);
 });
 
 export { resetEffects };

@@ -3,7 +3,7 @@ import { openBigPicture } from './big-picture.js';
 const pictureTemplate = document.querySelector('#picture').content.querySelector('.picture');
 const picturesList = document.querySelector('.pictures');
 
-function createPicture(photo) {
+const createPicture = (photo) => {
   const pictureElement = pictureTemplate.cloneNode(true);
   const pictureImage = pictureElement.querySelector('.picture__img');
 
@@ -19,9 +19,9 @@ function createPicture(photo) {
   });
 
   return pictureElement;
-}
+};
 
-function renderPictures(photos) {
+const renderPictures = (photos) => {
   const picturesFragment = document.createDocumentFragment();
 
   picturesList.querySelectorAll('.picture').forEach((picture) => {
@@ -33,6 +33,6 @@ function renderPictures(photos) {
   });
 
   picturesList.append(picturesFragment);
-}
+};
 
 export { renderPictures };

@@ -7,37 +7,33 @@ const MIN_SCALE = 25;
 const MAX_SCALE = 100;
 const SCALE_STEP = 25;
 const DEFAULT_SCALE = 100;
+const PERCENT_DIVIDER = 100;
 
-function applyScale(scale) {
+const applyScale = (scale) => {
   scaleInput.value = `${scale}%`;
-  previewImage.style.transform = `scale(${scale / 100})`;
-}
+  previewImage.style.transform = `scale(${scale / PERCENT_DIVIDER})`;
+};
 
-function changeScale(delta) {
+const clampScale = (scale) => Math.min(MAX_SCALE, Math.max(MIN_SCALE, scale));
+
+const changeScale = (delta) => {
   const currentScale = parseInt(scaleInput.value, 10);
-  let newScale = currentScale + delta;
+  applyScale(clampScale(currentScale + delta));
+};
 
-  if (newScale < MIN_SCALE) {
-    newScale = MIN_SCALE;
-  }
-
-  if (newScale > MAX_SCALE) {
-    newScale = MAX_SCALE;
-  }
-
-  applyScale(newScale);
-}
-
-function resetScale() {
+const resetScale = () => {
   applyScale(DEFAULT_SCALE);
-}
+};
 
-smallerButton.addEventListener('click', () => {
+const onSmallerButtonClick = () => {
   changeScale(-SCALE_STEP);
-});
+};
 
-biggerButton.addEventListener('click', () => {
+const onBiggerButtonClick = () => {
   changeScale(SCALE_STEP);
-});
+};
+
+smallerButton.addEventListener('click', onSmallerButtonClick);
+biggerButton.addEventListener('click', onBiggerButtonClick);
 
 export { resetScale };

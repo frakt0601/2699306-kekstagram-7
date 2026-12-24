@@ -1,7 +1,9 @@
-function showMessage(templateId) {
-  const template = document.querySelector(templateId);
+import { isEscapeKey } from './utils.js';
+
+const showMessage = (templateSelector) => {
+  const template = document.querySelector(templateSelector);
   const message = template.content.querySelector('section').cloneNode(true);
-  const inner = message.querySelector('div');
+  const messageInner = message.querySelector('div');
   const button = message.querySelector('button');
 
   document.body.append(message);
@@ -13,13 +15,13 @@ function showMessage(templateId) {
   }
 
   function onKeydown(evt) {
-    if (evt.key === 'Escape') {
+    if (isEscapeKey(evt)) {
       close();
     }
   }
 
   function onClick(evt) {
-    if (!inner.contains(evt.target)) {
+    if (!messageInner.contains(evt.target)) {
       close();
     }
   }
@@ -27,6 +29,6 @@ function showMessage(templateId) {
   button.addEventListener('click', close);
   document.addEventListener('keydown', onKeydown);
   document.addEventListener('click', onClick);
-}
+};
 
 export { showMessage };

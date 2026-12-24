@@ -2,6 +2,7 @@ import { resetScale } from './scale.js';
 import { resetEffects } from './effects.js';
 import { sendPhoto } from './api.js';
 import { showMessage } from './message.js';
+import { isEscapeKey } from './utils.js';
 
 const uploadForm = document.querySelector('.img-upload__form');
 const uploadInput = uploadForm.querySelector('.img-upload__input');
@@ -18,42 +19,29 @@ const HASHTAGS_MAX_COUNT = 5;
 const HASHTAG_MAX_LENGTH = 20;
 const COMMENT_MAX_LENGTH = 140;
 const HASHTAG_PATTERN = /^#[a-zа-яё0-9]+$/i;
+const MESSAGE_SELECTOR = '.success, .error';
+const HIDDEN_CLASS = 'hidden';
+const MODAL_OPEN_CLASS = 'modal-open';
 
-function getHashtags() {
+const getHashtags = () => {
   const value = hashtagsInput.value.trim();
 
-  if (value === '') {
-    return [];
-  }
+  return value === '' ? [] : value.split(/\s+/);
+};
 
-  return value.split(' ').filter((hashtag) => hashtag !== '');
-}
+const areHashtagsValid = () => getHashtags().every((hashtag) => (
+  hashtag.length <= HASHTAG_MAX_LENGTH && HASHTAG_PATTERN.test(hashtag)
+));
 
-function areHashtagsValid() {
-  return getHashtags().every((hashtag) => hashtag.length <= HASHTAG_MAX_LENGTH && HASHTAG_PATTERN.test(hashtag));
-}
-
-function areHashtagsUnique() {
+const areHashtagsUnique = () => {
   const hashtags = getHashtags().map((hashtag) => hashtag.toLowerCase());
 
-  for (let firstIndex = 0; firstIndex < hashtags.length; firstIndex++) {
-    for (let secondIndex = firstIndex + 1; secondIndex < hashtags.length; secondIndex++) {
-      if (hashtags[firstIndex] === hashtags[secondIndex]) {
-        return false;
-      }
-    }
-  }
+  return new Set(hashtags).size === hashtags.length;
+};
 
-  return true;
-}
+const isHashtagsCountValid = () => getHashtags().length <= HASHTAGS_MAX_COUNT;
 
-function isHashtagsCountValid() {
-  return getHashtags().length <= HASHTAGS_MAX_COUNT;
-}
-
-function isCommentValid() {
-  return descriptionInput.value.length <= COMMENT_MAX_LENGTH;
-}
+const isCommentValid = () => descriptionInput.value.length <= COMMENT_MAX_LENGTH;
 
 const pristine = new Pristine(uploadForm, {
   classTo: 'img-upload__field-wrapper',
@@ -62,28 +50,24 @@ const pristine = new Pristine(uploadForm, {
   errorTextClass: 'img-upload__field-error',
 });
 
-const validationFields = [hashtagsInput, descriptionInput];
-pristine.fields = pristine.fields.filter((field) => validationFields.includes(field.input));
+const validatedInputs = [hashtagsInput, descriptionInput];
 
 pristine.addValidator(
   hashtagsInput,
   areHashtagsValid,
-  'Хэш-тег начинается с #, состоит из букв и цифр и не длиннее 20 символов',
-  3
+  'Хэш-тег начинается с #, состоит из букв и цифр и не длиннее 20 символов'
 );
 
 pristine.addValidator(
   hashtagsInput,
   areHashtagsUnique,
-  'Хэш-теги не должны повторяться',
-  2
+  'Хэш-теги не должны повторяться'
 );
 
 pristine.addValidator(
   hashtagsInput,
   isHashtagsCountValid,
-  'Нельзя указать больше пяти хэш-тегов',
-  1
+  'Нельзя указать больше пяти хэш-тегов'
 );
 
 pristine.addValidator(
@@ -92,33 +76,51 @@ pristine.addValidator(
   'Комментарий не может быть длиннее 140 символов'
 );
 
-function showPreview(file) {
+const showPreview = (file) => {
   const previewUrl = URL.createObjectURL(file);
   previewImage.src = previewUrl;
 
   effectPreviews.forEach((preview) => {
     preview.style.backgroundImage = `url("${previewUrl}")`;
   });
-}
+};
 
-function resetPreview() {
+const resetPreview = () => {
   previewImage.src = DEFAULT_PREVIEW_SRC;
 
   effectPreviews.forEach((preview) => {
     preview.style.backgroundImage = '';
   });
-}
+};
 
-function openUploadForm() {
+const onDocumentKeydown = (evt) => {
+  if (!isEscapeKey(evt)) {
+    return;
+  }
+
+  if (uploadOverlay.classList.contains(HIDDEN_CLASS)) {
+    return;
+  }
+
+  if (document.querySelector(MESSAGE_SELECTOR)) {
+    return;
+  }
+
+  closeUploadForm();
+};
+
+const openUploadForm = () => {
   resetScale();
   resetEffects();
-  uploadOverlay.classList.remove('hidden');
-  document.body.classList.add('modal-open');
-}
+  uploadOverlay.classList.remove(HIDDEN_CLASS);
+  document.body.classList.add(MODAL_OPEN_CLASS);
+  document.addEventListener('keydown', onDocumentKeydown);
+};
 
 function closeUploadForm() {
-  uploadOverlay.classList.add('hidden');
-  document.body.classList.remove('modal-open');
+  uploadOverlay.classList.add(HIDDEN_CLASS);
+  document.body.classList.remove(MODAL_OPEN_CLASS);
+  document.removeEventListener('keydown', onDocumentKeydown);
   uploadForm.reset();
   uploadInput.value = '';
   pristine.reset();
@@ -127,13 +129,7 @@ function closeUploadForm() {
   resetPreview();
 }
 
-function stopEscapePropagation(evt) {
-  if (evt.key === 'Escape') {
-    evt.stopPropagation();
-  }
-}
-
-uploadInput.addEventListener('change', () => {
+const onUploadInputChange = () => {
   const file = uploadInput.files[0];
 
   if (file) {
@@ -141,35 +137,22 @@ uploadInput.addEventListener('change', () => {
   }
 
   openUploadForm();
-});
+};
 
-uploadCancel.addEventListener('click', () => {
+const onUploadCancelClick = () => {
   closeUploadForm();
-});
+};
 
-hashtagsInput.addEventListener('keydown', stopEscapePropagation);
-descriptionInput.addEventListener('keydown', stopEscapePropagation);
-
-document.addEventListener('keydown', (evt) => {
-  if (evt.key !== 'Escape') {
-    return;
+const onFieldKeydown = (evt) => {
+  if (isEscapeKey(evt) && !document.querySelector(MESSAGE_SELECTOR)) {
+    evt.stopPropagation();
   }
+};
 
-  if (uploadOverlay.classList.contains('hidden')) {
-    return;
-  }
-
-  if (document.querySelector('.success') || document.querySelector('.error')) {
-    return;
-  }
-
-  closeUploadForm();
-});
-
-uploadForm.addEventListener('submit', (evt) => {
+const onFormSubmit = (evt) => {
   evt.preventDefault();
 
-  if (!pristine.validate()) {
+  if (!pristine.validate(validatedInputs)) {
     return;
   }
 
@@ -186,4 +169,10 @@ uploadForm.addEventListener('submit', (evt) => {
     .finally(() => {
       submitButton.disabled = false;
     });
-});
+};
+
+uploadInput.addEventListener('change', onUploadInputChange);
+uploadCancel.addEventListener('click', onUploadCancelClick);
+hashtagsInput.addEventListener('keydown', onFieldKeydown);
+descriptionInput.addEventListener('keydown', onFieldKeydown);
+uploadForm.addEventListener('submit', onFormSubmit);

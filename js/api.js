@@ -1,28 +1,26 @@
-const SERV_ADD = 'https://32.javascript.htmlacademy.pro/kekstagram';
+const SERVER_ADDRESS = 'https://32.javascript.htmlacademy.pro/kekstagram';
+const DATA_ROUTE = '/data';
+const SEND_ROUTE = '/';
 
-function getPhotos() {
-  return fetch(`${SERV_ADD}/data`)
-    .then((response) => {
-      if (!response.ok) {
-        throw new Error('Не получилось загрузить фотографии');
-      }
+const getPhotos = () => fetch(`${SERVER_ADDRESS}${DATA_ROUTE}`)
+  .then((response) => {
+    if (!response.ok) {
+      throw new Error('Не удалось загрузить фотографии');
+    }
 
-      return response.json();
-    });
-}
+    return response.json();
+  });
 
-function sendPhoto(formData) {
-  return fetch(`${SERV_ADD}/`, {
-    method: 'POST',
-    body: formData,
-  })
-    .then((response) => {
-      if (!response.ok) {
-        throw new Error('Не получилось отправить фотографию');
-      }
+const sendPhoto = (formData) => fetch(`${SERVER_ADDRESS}${SEND_ROUTE}`, {
+  method: 'POST',
+  body: formData,
+})
+  .then((response) => {
+    if (!response.ok) {
+      throw new Error('Не удалось отправить фотографию');
+    }
 
-      return response;
-    });
-}
+    return response;
+  });
 
 export { getPhotos, sendPhoto };

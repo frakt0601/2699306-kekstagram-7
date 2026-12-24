@@ -1,4 +1,9 @@
+import { isEscapeKey } from './utils.js';
+
 const COMMENTS_PORTION = 5;
+const AVATAR_SIZE = 35;
+const HIDDEN_CLASS = 'hidden';
+const MODAL_OPEN_CLASS = 'modal-open';
 
 const bigPicture = document.querySelector('.big-picture');
 const bigPictureImage = bigPicture.querySelector('.big-picture__img img');
@@ -13,7 +18,7 @@ const commentsLoader = bigPicture.querySelector('.comments-loader');
 let currentComments = [];
 let shownComments = 0;
 
-function createComment(comment) {
+const createComment = (comment) => {
   const commentElement = document.createElement('li');
   commentElement.classList.add('social__comment');
 
@@ -21,8 +26,8 @@ function createComment(comment) {
   commentAvatar.classList.add('social__picture');
   commentAvatar.src = comment.avatar;
   commentAvatar.alt = comment.name;
-  commentAvatar.width = 35;
-  commentAvatar.height = 35;
+  commentAvatar.width = AVATAR_SIZE;
+  commentAvatar.height = AVATAR_SIZE;
 
   const commentText = document.createElement('p');
   commentText.classList.add('social__text');
@@ -31,37 +36,52 @@ function createComment(comment) {
   commentElement.append(commentAvatar, commentText);
 
   return commentElement;
-}
+};
 
-function updateCommentCount() {
+const updateCommentCount = () => {
   commentsCount.textContent = currentComments.length;
   shownCommentsCount.textContent = shownComments;
-}
+};
 
-function showCommentsPortion() {
+const showCommentsPortion = () => {
   const commentsPortion = currentComments.slice(shownComments, shownComments + COMMENTS_PORTION);
+  const commentsFragment = document.createDocumentFragment();
 
   commentsPortion.forEach((comment) => {
-    socialComments.append(createComment(comment));
+    commentsFragment.append(createComment(comment));
   });
 
+  socialComments.append(commentsFragment);
   shownComments += commentsPortion.length;
 
   updateCommentCount();
+  commentsLoader.classList.toggle(HIDDEN_CLASS, shownComments >= currentComments.length);
+};
 
-  if (shownComments >= currentComments.length) {
-    commentsLoader.classList.add('hidden');
-  } else {
-    commentsLoader.classList.remove('hidden');
+function onBigPictureCancelClick() {
+  closeBigPicture();
+}
+
+function onDocumentKeydown(evt) {
+  if (isEscapeKey(evt)) {
+    closeBigPicture();
   }
 }
 
-function closeBigPicture() {
-  bigPicture.classList.add('hidden');
-  document.body.classList.remove('modal-open');
+function onCommentsLoaderClick() {
+  showCommentsPortion();
 }
 
-function openBigPicture(photo) {
+function closeBigPicture() {
+  bigPicture.classList.add(HIDDEN_CLASS);
+  document.body.classList.remove(MODAL_OPEN_CLASS);
+
+  bigPictureCancel.removeEventListener('click', onBigPictureCancelClick);
+  commentsLoader.removeEventListener('click', onCommentsLoaderClick);
+  document.removeEventListener('keydown', onDocumentKeydown);
+}
+
+const openBigPicture = (photo) => {
   bigPictureImage.src = photo.url;
   bigPictureImage.alt = photo.description;
   likesCount.textContent = photo.likes;
@@ -73,22 +93,12 @@ function openBigPicture(photo) {
 
   showCommentsPortion();
 
-  bigPicture.classList.remove('hidden');
-  document.body.classList.add('modal-open');
-}
+  bigPicture.classList.remove(HIDDEN_CLASS);
+  document.body.classList.add(MODAL_OPEN_CLASS);
 
-bigPictureCancel.addEventListener('click', () => {
-  closeBigPicture();
-});
-
-commentsLoader.addEventListener('click', () => {
-  showCommentsPortion();
-});
-
-document.addEventListener('keydown', (evt) => {
-  if (evt.key === 'Escape' && !bigPicture.classList.contains('hidden')) {
-    closeBigPicture();
-  }
-});
+  bigPictureCancel.addEventListener('click', onBigPictureCancelClick);
+  commentsLoader.addEventListener('click', onCommentsLoaderClick);
+  document.addEventListener('keydown', onDocumentKeydown);
+};
 
 export { openBigPicture };
