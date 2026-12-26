@@ -3,9 +3,9 @@ const isEscapeKey = (evt) => evt.key === 'Escape';
 const debounce = (callback, delay) => {
   let timeoutId;
 
-  return (...args) => {
+  return (...callbackArguments) => {
     clearTimeout(timeoutId);
-    timeoutId = setTimeout(() => callback(...args), delay);
+    timeoutId = setTimeout(() => callback(...callbackArguments), delay);
   };
 };
 

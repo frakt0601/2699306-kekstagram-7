@@ -1001,24 +1001,6 @@ main {
 
 /* Экраны с сообщениями для пользователя */
 
-.img-upload__message {
-  text-align: center;
-  font-family: "Open Sans", "Arial", sans-serif;
-  position: absolute;
-  font-size: 20px;
-  height: 100%;
-  font-weight: 700;
-  width: 600px;
-  background-color: #3c3614;
-  left: 50%;
-  top: 0;
-  transform: translateX(-50%);
-  color: #ffe753;
-  z-index: 2;
-  padding-top: 250px;
-}
-
-
 /**
  * Экраны ошибки и успеха загрузки изображения
  */
@@ -1101,37 +1083,6 @@ main {
 
 .error__button:active, .success__button:active {
   opacity: 0.6;
-}
-
-
-/**
- * Экран загрузки изображения
- */
-
-.img-upload__message--loading::before {
-  content: "";
-  position: absolute;
-  bottom: 40%;
-  left: 50%;
-  width: 300px;
-  height: 10px;
-  background-color: #8a7d2d;
-  -webkit-transform: translateX(-50%);
-      -ms-transform: translateX(-50%);
-          transform: translateX(-50%);
-}
-
-.img-upload__message--loading::after {
-  content: "";
-  position: absolute;
-  bottom: 40%;
-  left: 50%;
-  width: 200px;
-  height: 10px;
-  background-color: #ffe753;
-  -webkit-transform: translateX(-50%);
-      -ms-transform: translateX(-50%);
-          transform: translateX(-50%);
 }
 
 

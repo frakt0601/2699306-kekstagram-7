@@ -1,15 +1,15 @@
 import { isEscapeKey } from './utils.js';
 
 const showMessage = (templateSelector) => {
-  const template = document.querySelector(templateSelector);
-  const message = template.content.querySelector('section').cloneNode(true);
-  const messageInner = message.querySelector('div');
-  const button = message.querySelector('button');
+  const templateElement = document.querySelector(templateSelector);
+  const messageElement = templateElement.content.querySelector('section').cloneNode(true);
+  const messageInnerElement = messageElement.querySelector('div');
+  const buttonElement = messageElement.querySelector('button');
 
-  document.body.append(message);
+  document.body.append(messageElement);
 
   function close() {
-    message.remove();
+    messageElement.remove();
     document.removeEventListener('keydown', onKeydown);
     document.removeEventListener('click', onClick);
   }
@@ -21,12 +21,12 @@ const showMessage = (templateSelector) => {
   }
 
   function onClick(evt) {
-    if (!messageInner.contains(evt.target)) {
+    if (!messageInnerElement.contains(evt.target)) {
       close();
     }
   }
 
-  button.addEventListener('click', close);
+  buttonElement.addEventListener('click', close);
   document.addEventListener('keydown', onKeydown);
   document.addEventListener('click', onClick);
 };

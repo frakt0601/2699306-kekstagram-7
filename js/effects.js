@@ -1,10 +1,3 @@
-const effectRadios = document.querySelectorAll('.effects__radio');
-const effectLevelBlock = document.querySelector('.img-upload__effect-level');
-const effectLevelValue = document.querySelector('.effect-level__value');
-const sliderElement = document.querySelector('.effect-level__slider');
-const previewImage = document.querySelector('.img-upload__preview img');
-const defaultEffectRadio = document.querySelector('.effects__radio[value="none"]');
-
 const DEFAULT_EFFECT = 'none';
 const HIDDEN_CLASS = 'hidden';
 
@@ -53,20 +46,27 @@ const EFFECTS = {
   },
 };
 
+const effectRadioElements = document.querySelectorAll('.effects__radio');
+const effectLevelBlockElement = document.querySelector('.img-upload__effect-level');
+const effectLevelValueElement = document.querySelector('.effect-level__value');
+const sliderElement = document.querySelector('.effect-level__slider');
+const previewImageElement = document.querySelector('.img-upload__preview img');
+const defaultEffectRadioElement = document.querySelector('.effects__radio[value="none"]');
+
 let currentEffect = DEFAULT_EFFECT;
 
 const onSliderUpdate = () => {
   const effect = EFFECTS[currentEffect];
 
   if (effect.filter === '') {
-    previewImage.style.filter = '';
+    previewImageElement.style.filter = '';
     return;
   }
 
   const level = Number(sliderElement.noUiSlider.get());
 
-  effectLevelValue.value = level;
-  previewImage.style.filter = `${effect.filter}(${level}${effect.unit})`;
+  effectLevelValueElement.value = level;
+  previewImageElement.style.filter = `${effect.filter}(${level}${effect.unit})`;
 };
 
 const createSlider = (effect) => {
@@ -89,13 +89,13 @@ const setEffect = (effectName) => {
   const effect = EFFECTS[effectName];
 
   if (effect.filter === '') {
-    effectLevelBlock.classList.add(HIDDEN_CLASS);
-    effectLevelValue.value = '';
-    previewImage.style.filter = '';
+    effectLevelBlockElement.classList.add(HIDDEN_CLASS);
+    effectLevelValueElement.value = '';
+    previewImageElement.style.filter = '';
     return;
   }
 
-  effectLevelBlock.classList.remove(HIDDEN_CLASS);
+  effectLevelBlockElement.classList.remove(HIDDEN_CLASS);
 
   if (!sliderElement.noUiSlider) {
     createSlider(effect);
@@ -114,7 +114,7 @@ const setEffect = (effectName) => {
 };
 
 const resetEffects = () => {
-  defaultEffectRadio.checked = true;
+  defaultEffectRadioElement.checked = true;
   setEffect(DEFAULT_EFFECT);
 };
 
@@ -122,8 +122,16 @@ const onEffectChange = (evt) => {
   setEffect(evt.target.value);
 };
 
-effectRadios.forEach((radio) => {
-  radio.addEventListener('change', onEffectChange);
-});
+const addEffectsListeners = () => {
+  effectRadioElements.forEach((radioElement) => {
+    radioElement.addEventListener('change', onEffectChange);
+  });
+};
 
-export { resetEffects };
+const removeEffectsListeners = () => {
+  effectRadioElements.forEach((radioElement) => {
+    radioElement.removeEventListener('change', onEffectChange);
+  });
+};
+
+export { resetEffects, addEffectsListeners, removeEffectsListeners };

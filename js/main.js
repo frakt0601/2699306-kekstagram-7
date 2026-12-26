@@ -3,13 +3,13 @@ import { getPhotos } from './api.js';
 import { renderPictures } from './render.js';
 import { initFilters } from './filters.js';
 
-const picturesContainer = document.querySelector('.pictures');
+const picturesContainerElement = document.querySelector('.pictures');
 
 const showLoadError = () => {
-  const errorText = document.createElement('p');
-  errorText.classList.add('pictures__error', 'data-error');
-  errorText.textContent = 'Не удалось загрузить фотографии. Попробуйте перезагрузить страницу.';
-  picturesContainer.append(errorText);
+  const errorTextElement = document.createElement('p');
+  errorTextElement.classList.add('pictures__error', 'data-error');
+  errorTextElement.textContent = 'Не удалось загрузить фотографии. Попробуйте перезагрузить страницу.';
+  picturesContainerElement.append(errorTextElement);
 };
 
 const loadPhotos = () => {

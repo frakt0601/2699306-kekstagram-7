@@ -1,14 +1,14 @@
 import { openBigPicture } from './big-picture.js';
 
-const pictureTemplate = document.querySelector('#picture').content.querySelector('.picture');
-const picturesList = document.querySelector('.pictures');
+const pictureTemplateElement = document.querySelector('#picture').content.querySelector('.picture');
+const picturesListElement = document.querySelector('.pictures');
 
 const createPicture = (photo) => {
-  const pictureElement = pictureTemplate.cloneNode(true);
-  const pictureImage = pictureElement.querySelector('.picture__img');
+  const pictureElement = pictureTemplateElement.cloneNode(true);
+  const pictureImageElement = pictureElement.querySelector('.picture__img');
 
-  pictureImage.src = photo.url;
-  pictureImage.alt = photo.description;
+  pictureImageElement.src = photo.url;
+  pictureImageElement.alt = photo.description;
 
   pictureElement.querySelector('.picture__likes').textContent = photo.likes;
   pictureElement.querySelector('.picture__comments').textContent = photo.comments.length;
@@ -22,17 +22,17 @@ const createPicture = (photo) => {
 };
 
 const renderPictures = (photos) => {
-  const picturesFragment = document.createDocumentFragment();
+  const picturesFragmentElement = document.createDocumentFragment();
 
-  picturesList.querySelectorAll('.picture').forEach((picture) => {
-    picture.remove();
+  picturesListElement.querySelectorAll('.picture').forEach((pictureElement) => {
+    pictureElement.remove();
   });
 
   photos.forEach((photo) => {
-    picturesFragment.append(createPicture(photo));
+    picturesFragmentElement.append(createPicture(photo));
   });
 
-  picturesList.append(picturesFragment);
+  picturesListElement.append(picturesFragmentElement);
 };
 
 export { renderPictures };

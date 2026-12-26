@@ -5,32 +5,35 @@ const RANDOM_COUNT = 10;
 const DEBOUNCE_DELAY = 500;
 const ACTIVE_BUTTON_CLASS = 'img-filters__button--active';
 
-const filters = document.querySelector('.img-filters');
-const filterButtons = filters.querySelectorAll('.img-filters__button');
-const defaultButton = filters.querySelector('#filter-default');
-const randomButton = filters.querySelector('#filter-random');
-const discussedButton = filters.querySelector('#filter-discussed');
+const filtersElement = document.querySelector('.img-filters');
+const filterButtonElements = filtersElement.querySelectorAll('.img-filters__button');
+const defaultButtonElement = filtersElement.querySelector('#filter-default');
+const randomButtonElement = filtersElement.querySelector('#filter-random');
+const discussedButtonElement = filtersElement.querySelector('#filter-discussed');
 
 let loadedPhotos = [];
-let activeButton = defaultButton;
+let discussedPhotos = [];
+let activeButtonElement = defaultButtonElement;
 
 const getRandomPhotos = () => {
   const shuffledPhotos = loadedPhotos.slice();
 
   for (let i = shuffledPhotos.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [shuffledPhotos[i], shuffledPhotos[j]] = [shuffledPhotos[j], shuffledPhotos[i]];
+    const randomIndex = Math.floor(Math.random() * (i + 1));
+    [shuffledPhotos[i], shuffledPhotos[randomIndex]] = [shuffledPhotos[randomIndex], shuffledPhotos[i]];
   }
 
   return shuffledPhotos.slice(0, RANDOM_COUNT);
 };
 
-const getDiscussedPhotos = () => loadedPhotos.slice().sort((photoA, photoB) => photoB.comments.length - photoA.comments.length);
+const getDiscussedPhotos = (photos) => photos.slice().sort((firstPhoto, secondPhoto) => (
+  secondPhoto.comments.length - firstPhoto.comments.length
+));
 
-const setActiveButton = (button) => {
-  activeButton.classList.remove(ACTIVE_BUTTON_CLASS);
-  button.classList.add(ACTIVE_BUTTON_CLASS);
-  activeButton = button;
+const setActiveButton = (buttonElement) => {
+  activeButtonElement.classList.remove(ACTIVE_BUTTON_CLASS);
+  buttonElement.classList.add(ACTIVE_BUTTON_CLASS);
+  activeButtonElement = buttonElement;
 };
 
 const updatePictures = debounce((filterName) => {
@@ -39,37 +42,41 @@ const updatePictures = debounce((filterName) => {
   } else if (filterName === 'random') {
     renderPictures(getRandomPhotos());
   } else {
-    renderPictures(getDiscussedPhotos());
+    renderPictures(discussedPhotos);
   }
 }, DEBOUNCE_DELAY);
 
+const applyFilter = (buttonElement, filterName) => {
+  setActiveButton(buttonElement);
+  updatePictures(filterName);
+};
+
 const onDefaultButtonClick = () => {
-  setActiveButton(defaultButton);
-  updatePictures('default');
+  applyFilter(defaultButtonElement, 'default');
 };
 
 const onRandomButtonClick = () => {
-  setActiveButton(randomButton);
-  updatePictures('random');
+  applyFilter(randomButtonElement, 'random');
 };
 
 const onDiscussedButtonClick = () => {
-  setActiveButton(discussedButton);
-  updatePictures('discussed');
+  applyFilter(discussedButtonElement, 'discussed');
 };
 
 const initFilters = (photos) => {
   loadedPhotos = photos;
-  filters.classList.remove('img-filters--inactive');
+  discussedPhotos = getDiscussedPhotos(photos);
+
+  filtersElement.classList.remove('img-filters--inactive');
+
+  defaultButtonElement.addEventListener('click', onDefaultButtonClick);
+  randomButtonElement.addEventListener('click', onRandomButtonClick);
+  discussedButtonElement.addEventListener('click', onDiscussedButtonClick);
 };
 
-filterButtons.forEach((button) => {
-  button.classList.remove(ACTIVE_BUTTON_CLASS);
+filterButtonElements.forEach((buttonElement) => {
+  buttonElement.classList.remove(ACTIVE_BUTTON_CLASS);
 });
-activeButton.classList.add(ACTIVE_BUTTON_CLASS);
-
-defaultButton.addEventListener('click', onDefaultButtonClick);
-randomButton.addEventListener('click', onRandomButtonClick);
-discussedButton.addEventListener('click', onDiscussedButtonClick);
+activeButtonElement.classList.add(ACTIVE_BUTTON_CLASS);
 
 export { initFilters };
